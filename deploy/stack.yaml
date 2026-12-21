@@ -1,0 +1,44 @@
+name: ricette
+
+services:
+  backend:
+    build:
+      context: backend
+      dockerfile: Containerfile
+    environment:
+      RECIPES_ADMIN_USERNAME: dev-admin
+      RECIPES_ADMIN_PASSWORD_HASH: '{bcrypt}$$2b$$10$$lXdTb4qFa63QIe33/mayPO8zL8FhC6RwI/qftw.T6z7cMvGZZkM9W' # Password locale: ricette-dev-2026; non usare in produzione.
+      RECIPES_DATABASE_URL: jdbc:h2:file:/data/recipes;DB_CLOSE_ON_EXIT=FALSE
+    volumes:
+      - recipes-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "http://127.0.0.1:8080/api/recipes"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 768M
+
+  frontend:
+    build:
+      context: frontend
+      dockerfile: Containerfile
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - target: 80
+        published: "4200"
+        app_protocol: http
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+
+volumes:
+  recipes-data: {}

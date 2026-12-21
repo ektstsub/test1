@@ -1,0 +1,25 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Containerfile
+    environment:
+      - RECIPES_ADMIN_USERNAME
+      - RECIPES_ADMIN_PASSWORD_HASH
+      - RECIPES_DATABASE_URL=jdbc:h2:file:/data/recipes;DB_CLOSE_ON_EXIT=FALSE
+    volumes:
+      - recipes-data:/data:U
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Containerfile
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:4200:80"
+    restart: unless-stopped
+
+volumes:
+  recipes-data:
